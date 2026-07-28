@@ -32,9 +32,11 @@ const memoryStore = {
   scenarios: [] as any[],
   accountHistory: [] as any[],
   costItems: [] as any[],
+  cms: [] as any[],
   nextAccountId: 4,
   nextScenarioId: 5,
   nextHistoryId: 2,
+  nextCmsId: 2,
 };
 
 async function initSeedData() {
@@ -276,6 +278,14 @@ async function initSeedData() {
       updatedAt: now,
     },
   ];
+
+  memoryStore.cms = [
+    {
+      id: 1,
+      content: schema.DEFAULT_CMS_LANDING,
+      updatedAt: now,
+    },
+  ];
 }
 
 initSeedData();
@@ -313,6 +323,7 @@ function resolveStore(table: any): any[] {
   if (name.includes("scenario")) return memoryStore.scenarios;
   if (name.includes("history")) return memoryStore.accountHistory;
   if (name.includes("cost")) return memoryStore.costItems;
+  if (name.includes("cms")) return memoryStore.cms;
   return memoryStore.accounts;
 }
 
@@ -326,6 +337,14 @@ function createMockQuery(table: any, selection?: any) {
       return builder;
     },
     orderBy(_order: any) {
+      return builder;
+    },
+    limit(num: number) {
+      filtered = filtered.slice(0, num);
+      return builder;
+    },
+    offset(num: number) {
+      filtered = filtered.slice(num);
       return builder;
     },
     then(resolve: any, reject?: any) {
@@ -357,6 +376,7 @@ function createMockInsert(table: any) {
       const inserted: any[] = [];
       const isAccount = store === memoryStore.accounts;
       const isScenario = store === memoryStore.scenarios;
+      const isCms = store === memoryStore.cms;
 
       for (const val of pendingValues) {
         const now = new Date();
@@ -364,7 +384,9 @@ function createMockInsert(table: any) {
           ? memoryStore.nextAccountId++
           : isScenario
             ? memoryStore.nextScenarioId++
-            : memoryStore.nextHistoryId++;
+            : isCms
+              ? memoryStore.nextCmsId++
+              : memoryStore.nextHistoryId++;
         const item = { id, createdAt: now, updatedAt: now, ...val };
         store.push(item);
         inserted.push(item);

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileText, Printer, Copy, Check, Share2, Building2, TrendingUp, ShieldCheck, Sparkles } from 'lucide-react';
+import { FileText, Printer, Copy, Check, Share2, Building2, TrendingUp, ShieldCheck, Sparkles, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -26,28 +26,27 @@ export default function LaporanEksekutifPage() {
   const marginLaba = totalOmsetDibutuhkan > 0 ? (targetLaba / totalOmsetDibutuhkan) * 100 : 0;
 
   const summaryText = `
-=== RINGKASAN EKSEKUTIF KEPUTUSAN BISNIS YASTAR ===
-Nama Usaha: ${namaUsaha}
-Pemilik: ${namaPemilik}
-Tanggal Laporan: ${new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}
+*=== LAPORAN RINGKASAN EKSEKUTIF YASTAR ===*
+*Nama Usaha:* ${namaUsaha}
+*Pemilik:* ${namaPemilik}
+*Tanggal:* ${new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}
 
-1. TARGET KEUANGAN
-- Target Laba Bersih / Bulan: ${formatIDR(targetLaba)}
-- Biaya Operasional Tetap / Bulan: ${formatIDR(biayaTetap)}
-- Total Omset Diperlukan / Bulan: ${formatIDR(totalOmsetDibutuhkan)}
-- Proyeksi Margin Laba Bersih: ${marginLaba.toFixed(1)}%
+🎯 *1. TARGET KEUANGAN*
+• Target Laba Bersih: *${formatIDR(targetLaba)}/bln*
+• Biaya Tetap Operasional: ${formatIDR(biayaTetap)}
+• Total Omset Diperlukan: *${formatIDR(totalOmsetDibutuhkan)}*
+• Margin Laba Bersih: *${marginLaba.toFixed(1)}%*
 
-2. TARGET OPERASIONAL & TIM
-- Rata-rata Nota / Tiket Layanan: ${formatIDR(rataTiket)}
-- Kebutuhan Klien Bulanan (Total): ${totalKlienBulan} klien
-- Kuota Klien Harian Usaha (26 Hari Buka): ${klienHari} klien / hari
-- Kuota Harian Per Staf (${jumlahStaf} Staf): ${klienHariPerStaf} klien / staf / hari
+👥 *2. TARGET OPERASIONAL & STAF*
+• Rata-rata Tiket Layanan: ${formatIDR(rataTiket)}
+• Target Klien Bulanan: *${totalKlienBulan} Klien*
+• Target Klien Harian Usaha: *${klienHari} Klien/hari*
+• Target Harian Per Staf (${jumlahStaf} Staf): *${klienHariPerStaf} Klien/staf/hari*
 
-3. KEPUTUSAN STRATEGIS REKOMENDASI
-- Jaga biaya operasional tetap agar tidak melebihi ${formatIDR(biayaTetap)}.
-- Pastikan setiap kapster melayani minimal ${klienHariPerStaf} transaksi/hari untuk mengunci target laba ${formatIDR(targetLaba)}.
-- Tingkatkan transaksi pendamping (creambath, vitamin, produk pomade) untuk menjaga nilai rata-rata nota di Rp${formatIDR(rataTiket)}.
-===================================================
+📌 *3. REKOMENDASI KEPUTUSAN*
+• Jaga biaya tetap agar tidak membengkak di atas ${formatIDR(biayaTetap)}.
+• Setiap kapster/stylist wajib melayani minimal *${klienHariPerStaf} transaksi/hari*.
+• Dorong add-on (creambath/vitamin) untuk mengunci tiket di ${formatIDR(rataTiket)}.
   `.trim();
 
   const handleCopy = () => {
@@ -55,6 +54,11 @@ Tanggal Laporan: ${new Date().toLocaleDateString('id-ID', { year: 'numeric', mon
     setCopied(true);
     toast({ title: 'Ringkasan disalin ke clipboard' });
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleWhatsAppShare = () => {
+    const encodedText = encodeURIComponent(summaryText);
+    window.open(`https://wa.me/?text=${encodedText}`, '_blank');
   };
 
   const handlePrint = () => {
@@ -75,7 +79,10 @@ Tanggal Laporan: ${new Date().toLocaleDateString('id-ID', { year: 'numeric', mon
                 Cetak atau salin ringkasan laporan hasil simulasi keputusan bisnis untuk dibagikan ke partner usaha, investor, atau tim manajemen.
               </CardDescription>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button size="sm" variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-300/60 hover:bg-emerald-500/20" onClick={handleWhatsAppShare}>
+                <MessageCircle className="h-4 w-4 mr-1.5" /> Kirim via WhatsApp
+              </Button>
               <Button size="sm" variant="outline" onClick={handleCopy}>
                 {copied ? <Check className="h-4 w-4 mr-1.5 text-emerald-600" /> : <Copy className="h-4 w-4 mr-1.5" />}
                 {copied ? 'Tersalin' : 'Salin Teks'}

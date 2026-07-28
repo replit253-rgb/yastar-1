@@ -103,7 +103,7 @@ export default function AdminOverviewPage() {
   }
 
   return (
-    <div className="p-6 flex flex-col gap-6">
+    <div className="px-3 sm:px-6 py-5 max-w-[1600px] w-full mx-auto flex flex-col gap-6">
       <div>
         <h1 className="text-xl font-bold">Dashboard</h1>
         <p className="text-sm text-muted-foreground mt-0.5">Ringkasan status akun Yastar.</p>

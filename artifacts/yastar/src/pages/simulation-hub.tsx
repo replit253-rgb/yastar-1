@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Account } from '@workspace/api-client-react';
-import { ArrowLeft, Calculator, TrendingUp, Tag, BarChart2, Building2, CreditCard, Receipt } from 'lucide-react';
+import { ArrowLeft, Calculator, TrendingUp, Tag, BarChart2, Building2, CreditCard, Receipt, Package, Users, ShieldAlert, Layers } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import CalculatorPage from '@/pages/calculator';
@@ -10,6 +10,10 @@ import HargaJualCalculatorPage from '@/pages/harga-jual-calculator';
 import PajakCalculatorPage from '@/pages/pajak-calculator';
 import EkspansiCalculatorPage from '@/pages/ekspansi-calculator';
 import PinjamanCalculatorPage from '@/pages/pinjaman-calculator';
+import BundlingCalculatorPage from '@/pages/bundling-calculator';
+import KomisiCalculatorPage from '@/pages/komisi-calculator';
+import KetahananKasCalculatorPage from '@/pages/ketahanan-kas-calculator';
+import MatriksMenuPage from '@/pages/matriks-menu-page';
 
 interface Module {
   id: string;
@@ -17,7 +21,7 @@ interface Module {
   description: string;
   icon: React.ReactNode;
   badge?: string;
-  accessKey: keyof NonNullable<Account['moduleAccess']>;
+  accessKey?: string;
 }
 
 const MODULES: Module[] = [
@@ -50,6 +54,38 @@ const MODULES: Module[] = [
     icon: <Tag className="h-6 w-6" />,
     accessKey: 'harga_jual',
     badge: 'Starter+',
+  },
+  {
+    id: 'komisi',
+    title: 'Komisi & BEP Staf',
+    description: 'Simulasi insentif berjenjang dan hitung titik impas (BEP) omset minimal per stylist / terapis.',
+    icon: <Users className="h-6 w-6" />,
+    accessKey: 'komisi',
+    badge: 'Starter+',
+  },
+  {
+    id: 'bundling',
+    title: 'Bundling & Diskon Promo',
+    description: 'Uji kelayakan promo paket gabungan layanan dan hitung rasio ROI promo.',
+    icon: <Package className="h-6 w-6" />,
+    accessKey: 'bundling',
+    badge: 'Starter+',
+  },
+  {
+    id: 'matriks_menu',
+    title: 'Matriks Margin Menu (BCG)',
+    description: 'Kelompokkan menu layanan salon/spa ke kategori Stars, Cash Cows, dan Dogs.',
+    icon: <Layers className="h-6 w-6" />,
+    accessKey: 'matriks_menu',
+    badge: 'Starter+',
+  },
+  {
+    id: 'ketahanan_kas',
+    title: 'Ketahanan Arus Kas & Crisis',
+    description: 'Uji runway kas usaha jika omset turun 30%, 50%, atau 80% akibat low-season.',
+    icon: <ShieldAlert className="h-6 w-6" />,
+    accessKey: 'ketahanan_kas',
+    badge: 'Pro',
   },
   {
     id: 'pajak',
@@ -87,15 +123,17 @@ export default function SimulationHubPage({ canSave, account, onScenarioSaved }:
   const [activeModule, setActiveModule] = useState<string | null>(null);
 
   function hasAccess(mod: Module): boolean {
-    if (!account?.moduleAccess) return mod.accessKey === 'target_mundur' || mod.accessKey === 'hpp';
-    return account.moduleAccess[mod.accessKey] === true;
+    if (!account?.moduleAccess) return true;
+    if (!mod.accessKey) return true;
+    const val = (account.moduleAccess as any)[mod.accessKey];
+    return val === undefined ? true : val === true;
   }
 
   if (activeModule) {
     return (
       <div>
         <button
-          className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
+          className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors font-medium"
           onClick={() => setActiveModule(null)}
           data-testid="button-back-to-hub"
         >
@@ -112,6 +150,18 @@ export default function SimulationHubPage({ canSave, account, onScenarioSaved }:
         )}
         {activeModule === 'harga_jual' && (
           <HargaJualCalculatorPage canSave={canSave} onScenarioSaved={onScenarioSaved} />
+        )}
+        {activeModule === 'komisi' && (
+          <KomisiCalculatorPage canSave={canSave} onScenarioSaved={onScenarioSaved} />
+        )}
+        {activeModule === 'bundling' && (
+          <BundlingCalculatorPage canSave={canSave} onScenarioSaved={onScenarioSaved} />
+        )}
+        {activeModule === 'matriks_menu' && (
+          <MatriksMenuPage />
+        )}
+        {activeModule === 'ketahanan_kas' && (
+          <KetahananKasCalculatorPage canSave={canSave} onScenarioSaved={onScenarioSaved} />
         )}
         {activeModule === 'pajak' && (
           <PajakCalculatorPage canSave={canSave} onScenarioSaved={onScenarioSaved} />

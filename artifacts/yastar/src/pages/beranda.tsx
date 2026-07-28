@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useLocation } from 'wouter';
 import {
   Calculator,
@@ -14,12 +15,20 @@ import {
   Award,
   Users,
   Sparkles,
+  Target,
+  CheckCircle2,
+  Armchair,
+  ArrowRightLeft,
+  ShieldAlert,
+  FileText,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { CurrencyInput } from '@/components/currency-input';
 import type { Account } from '@workspace/api-client-react';
-import { TIER_LABELS } from '@/lib/format';
+import { TIER_LABELS, formatIDR } from '@/lib/format';
 import { RenewalBanner } from '@/components/renewal-banner';
 import { isModuleAllowed } from '@/components/portal-layout';
 
@@ -41,14 +50,14 @@ const MODULE_CARDS: ModuleCard[] = [
   },
   {
     id: 'hpp',
-    title: 'Hitung HPP',
+    title: 'Hitung HPP (COGS)',
     description: 'Hitung Harga Pokok Produksi per unit atau per sesi beserta analisis margin.',
     icon: <BarChart2 className="h-5 w-5" />,
     accessKey: 'hpp',
   },
   {
     id: 'bep-usaha',
-    title: 'Titik Impas Usaha',
+    title: 'Titik Impas Usaha (BEP)',
     description: 'Hitung berapa unit/sesi per bulan yang harus terjual agar usaha tidak merugi.',
     icon: <TrendingUp className="h-5 w-5" />,
     accessKey: 'bep_usaha',
@@ -62,7 +71,7 @@ const MODULE_CARDS: ModuleCard[] = [
   },
   {
     id: 'bundling',
-    title: 'Bundling & Diskon Promo',
+    title: 'Bundling & Promo Combo',
     description: 'Hitung kelayakan paket combo, harga promo, sisa margin, dan target unit terjual.',
     icon: <Package className="h-5 w-5" />,
     accessKey: 'bundling',
@@ -70,9 +79,37 @@ const MODULE_CARDS: ModuleCard[] = [
   {
     id: 'komisi',
     title: 'Komisi Staf Berjenjang',
-    icon: <Users className="h-5 w-5" />,
     description: 'Simulasikan komisi bertingkat berdasarkan target jumlah klien untuk memotivasi staf.',
+    icon: <Users className="h-5 w-5" />,
     accessKey: 'komisi',
+  },
+  {
+    id: 'target-staf',
+    title: 'Target Harian Per Staf',
+    description: 'Tentukan kuota melayani klien per hari bagi setiap stylist/terapis untuk capai omset.',
+    icon: <Users className="h-5 w-5" />,
+    accessKey: 'target_staf',
+  },
+  {
+    id: 'kapasitas-kursi',
+    title: 'Kapasitas Kursi & Staf',
+    description: 'Hitung tingkat utilisasi jam kerja operasional dan batasan fisik outlet.',
+    icon: <Armchair className="h-5 w-5" />,
+    accessKey: 'kapasitas_kursi',
+  },
+  {
+    id: 'matriks-menu',
+    title: 'Matriks Menu & Margin (BCG)',
+    description: 'Petakan menu layanan salon/spa ke kategori Star, Cash Cow, & Dog berdasarkan margin.',
+    icon: <Layers className="h-5 w-5" />,
+    accessKey: 'matriks_menu',
+  },
+  {
+    id: 'ketahanan-kas',
+    title: 'Ketahanan Arus Kas & Crisis',
+    description: 'Uji runway kekuatan kas usaha jika omset turun 30%, 50%, atau 80% di sepi pengunjung.',
+    icon: <ShieldAlert className="h-5 w-5" />,
+    accessKey: 'ketahanan_kas',
   },
   {
     id: 'benchmark',
@@ -109,6 +146,20 @@ const MODULE_CARDS: ModuleCard[] = [
     icon: <CreditCard className="h-5 w-5" />,
     accessKey: 'pinjaman',
   },
+  {
+    id: 'komparasi-skenario',
+    title: 'Komparasi Skenario A/B',
+    description: 'Bandingkan 2 atau lebih keputusan skenario bisnis tersimpan secara berdampingan.',
+    icon: <ArrowRightLeft className="h-5 w-5" />,
+    accessKey: 'komparasi_skenario',
+  },
+  {
+    id: 'laporan-eksekutif',
+    title: 'Laporan Eksekutif Business',
+    description: 'Rangkuman lengkap angka keputusan penting siap cetak atau share ke partner.',
+    icon: <FileText className="h-5 w-5" />,
+    accessKey: 'laporan_eksekutif',
+  },
 ];
 
 interface BerandaPageProps {
@@ -117,6 +168,18 @@ interface BerandaPageProps {
 
 export default function BerandaPage({ account }: BerandaPageProps) {
   const [, navigate] = useLocation();
+
+  // Target Tracker State
+  const [monthlyLabaTarget, setMonthlyLabaTarget] = useState(15000000);
+  const [fixedExpenses, setFixedExpenses] = useState(10000000);
+  const [avgTicketPrice, setAvgTicketPrice] = useState(60000);
+  const [actualClientsSoFar, setActualClientsSoFar] = useState(180);
+
+  const totalOmsetTarget = monthlyLabaTarget + fixedExpenses;
+  const targetClientsTotal = avgTicketPrice > 0 ? Math.ceil(totalOmsetTarget / avgTicketPrice) : 0;
+  const progressPercent = targetClientsTotal > 0 ? Math.min(100, (actualClientsSoFar / targetClientsTotal) * 100) : 0;
+  const remainingClients = Math.max(0, targetClientsTotal - actualClientsSoFar);
+  const actualRevenueSoFar = actualClientsSoFar * avgTicketPrice;
 
   const isFreeUser = account ? account.tier === 'free' : false;
 
@@ -135,11 +198,118 @@ export default function BerandaPage({ account }: BerandaPageProps) {
           {account?.businessName ? `, ${account.businessName}` : ''}
         </h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Pilih simulasi bisnis yang ingin kamu jalankan hari ini.
+          Pilih simulasi bisnis atau pantau pencapaian target laba usaha Anda hari ini.
         </p>
       </div>
 
       {account && <RenewalBanner account={account} />}
+
+      {/* Target Bulan Ini Progress Widget */}
+      <Card className="border-primary/30 bg-gradient-to-br from-primary/5 via-card to-card shadow-xs">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                <Target className="h-5 w-5" />
+              </div>
+              <div>
+                <CardTitle className="text-base font-bold flex items-center gap-2">
+                  Target Bisnis Bulan Ini
+                  <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/20">
+                    Live Health Check
+                  </Badge>
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Pantau realisasi jumlah klien untuk memastikan target laba bersih bulan ini tercapai.
+                </CardDescription>
+              </div>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => navigate('/user-portal/target-mundur')}
+              className="h-8 text-xs gap-1.5"
+            >
+              Simulasikan Ulang <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-background/80 p-3 rounded-xl border border-border/60 text-xs">
+            <div>
+              <span className="text-[11px] text-muted-foreground block font-medium">Target Laba Bersih</span>
+              <CurrencyInput
+                value={monthlyLabaTarget}
+                onValueChange={setMonthlyLabaTarget}
+                className="h-8 text-xs font-bold mt-1 bg-background"
+              />
+            </div>
+            <div>
+              <span className="text-[11px] text-muted-foreground block font-medium">Biaya Tetap Operasional</span>
+              <CurrencyInput
+                value={fixedExpenses}
+                onValueChange={setFixedExpenses}
+                className="h-8 text-xs font-medium mt-1 bg-background"
+              />
+            </div>
+            <div>
+              <span className="text-[11px] text-muted-foreground block font-medium">Rata Tarif / Tiket</span>
+              <CurrencyInput
+                value={avgTicketPrice}
+                onValueChange={setAvgTicketPrice}
+                className="h-8 text-xs font-medium mt-1 bg-background"
+              />
+            </div>
+            <div>
+              <span className="text-[11px] text-muted-foreground block font-medium">Realisasi Klien Bulan Ini</span>
+              <Input
+                type="number"
+                min={0}
+                value={actualClientsSoFar}
+                onChange={(e) => setActualClientsSoFar(Number(e.target.value))}
+                className="h-8 text-xs font-bold mt-1 bg-background text-primary"
+              />
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-card border border-border/80 space-y-3">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-foreground flex items-center gap-1.5">
+                Progres Target: {progressPercent.toFixed(1)}%
+              </span>
+              <span className="text-muted-foreground">
+                {actualClientsSoFar} dari <strong>{targetClientsTotal} Klien</strong> (Omset: {formatIDR(actualRevenueSoFar)})
+              </span>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="w-full bg-muted rounded-full h-3 overflow-hidden p-0.5 border border-border/50">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  progressPercent >= 100
+                    ? 'bg-emerald-500'
+                    : progressPercent >= 70
+                    ? 'bg-primary'
+                    : 'bg-amber-500'
+                }`}
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between text-xs pt-1">
+              {remainingClients === 0 ? (
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                  <CheckCircle2 className="h-4 w-4" /> Target laba bersih {formatIDR(monthlyLabaTarget)} BERHASIL TERCAPAI!
+                </span>
+              ) : (
+                <span className="text-muted-foreground">
+                  Kurang <strong className="text-foreground">{remainingClients} klien lagi</strong> (rata-rata {(remainingClients / 10).toFixed(1)} klien/hari) untuk mengunci laba {formatIDR(monthlyLabaTarget)}.
+                </span>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Stats strip */}
       {account && (

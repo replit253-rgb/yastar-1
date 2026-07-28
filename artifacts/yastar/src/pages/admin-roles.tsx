@@ -89,6 +89,30 @@ export const ALL_APP_MODULES: ModuleAccessItem[] = [
     description: 'Kalkulasi insentif & komisi bertingkat untuk karyawan.',
   },
   {
+    id: 'target_staf',
+    name: 'Target Harian Staf',
+    category: 'Fitur Operasional',
+    description: 'Penetapan kuota melayani klien harian per karyawan.',
+  },
+  {
+    id: 'kapasitas_kursi',
+    name: 'Kapasitas Kursi & Utilisasi',
+    category: 'Fitur Operasional',
+    description: 'Simulasi jam operasional dan batas fisik kapasitas tempat duduk.',
+  },
+  {
+    id: 'matriks_menu',
+    name: 'Matriks Menu & Margin (BCG)',
+    category: 'Fitur Operasional',
+    description: 'Kategorisasi layanan ke Star, Cash Cow, & Dog berdasarkan margin kotor.',
+  },
+  {
+    id: 'ketahanan_kas',
+    name: 'Ketahanan Arus Kas & Crisis',
+    category: 'Analisis & Keuangan',
+    description: 'Uji daya tahan runway uang kas saat penurunan omset drastis.',
+  },
+  {
     id: 'pajak',
     name: 'Estimasi Pajak UMKM',
     category: 'Analisis & Keuangan',
@@ -117,6 +141,18 @@ export const ALL_APP_MODULES: ModuleAccessItem[] = [
     name: 'Simulasi Pinjaman Bank',
     category: 'Analisis & Keuangan',
     description: 'Perhitungan skema angsuran modal kerja.',
+  },
+  {
+    id: 'komparasi_skenario',
+    name: 'Komparasi Skenario A/B',
+    category: 'Sistem & Laporan',
+    description: 'Perbandingan berdampingan antar skenario simulasi.',
+  },
+  {
+    id: 'laporan_eksekutif',
+    name: 'Laporan Eksekutif Business',
+    category: 'Sistem & Laporan',
+    description: 'Ringkasan laporan siap cetak & kirim via WhatsApp.',
   },
   {
     id: 'skenario',
@@ -350,7 +386,7 @@ export default function AdminRolesPage() {
   const currentRoleAllowedCount = Object.values(currentRoleConfig.defaultAllowed).filter(Boolean).length;
 
   return (
-    <div className="p-6 space-y-6" data-testid="page-admin-roles">
+    <div className="px-3 sm:px-6 py-5 max-w-[1600px] w-full mx-auto space-y-6" data-testid="page-admin-roles">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>

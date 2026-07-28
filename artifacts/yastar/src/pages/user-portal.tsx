@@ -79,7 +79,7 @@ export default function UserPortalPage() {
 
   return (
     <PortalLayout activeModule={module} account={account}>
-      <div className="p-6 max-w-5xl mx-auto">
+      <div className="px-3 sm:px-6 py-5 max-w-[1600px] w-full mx-auto">
         {!isAllowed ? (
           <div className="rounded-2xl border border-border bg-card p-8 text-center space-y-4 max-w-lg mx-auto mt-12 shadow-xs">
             <div className="mx-auto w-12 h-12 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center">
